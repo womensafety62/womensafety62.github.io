@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HerSafe Route | Women's Travel Safety</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081321;color:#eaf2fc;font:14px Arial,Helvetica,sans-serif}
+:root{--panel:#102136;--panel2:#142b42;--line:#29435c;--muted:#9bb0c6;--cyan:#45d6e8;--green:#52dfa8;--amber:#ffd078;--red:#ff788d}
+header{background:#0c1c2e;border-bottom:1px solid var(--line);padding:17px max(4%,calc((100% - 1180px)/2))}
+.brand{font-size:22px;font-weight:bold;letter-spacing:1px}.brand b{color:var(--green)}.tag{font-size:10px;color:#91a9c1;letter-spacing:2px;margin-top:5px}
+main{max-width:1180px;margin:22px auto;padding:0 16px}.hero{padding:24px;border-radius:16px;background:linear-gradient(125deg,#12354a,#14223b);border:1px solid #2a536a;margin-bottom:16px}
+.eyebrow{font-size:10px;color:var(--cyan);font-weight:bold;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:29px;margin:9px 0}h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:17px 0 8px}
+p{line-height:1.55}.muted,.small{color:var(--muted);line-height:1.5}.small{font-size:12px}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:14px}
+label{display:block;font-size:12px;color:#bfd0df;font-weight:bold;margin:10px 0 5px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #36536e;border-radius:7px;background:#091827;color:#f1f6fb;font:inherit}
+textarea{min-height:85px;resize:vertical}
+button,.button{border:0;border-radius:7px;padding:11px 14px;background:#3bc9d9;color:#06202a;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block;margin:5px 5px 3px 0}
+button.secondary,.button.secondary{background:#2b455f;color:#eaf2fc}button.green{background:#18875f;color:white}button.warn{background:#795a23;color:#fff}
+button:disabled{opacity:.55;cursor:wait}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.metric{background:#0a1a2a;border:1px solid #213b54;padding:13px;border-radius:9px;flex:1 1 130px}.metric strong{display:block;font-size:22px;margin:7px 0}.metric span{font-size:11px;color:var(--muted)}
+.pill{display:inline-block;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:bold;background:#263d53;color:#d9e7f5}
+.pill.good{background:#104633;color:#6df0b9}.pill.warn{background:#55421f;color:#ffda8b}.pill.bad{background:#512b36;color:#ffabb8}
+.result{border:1px solid var(--line);border-radius:10px;padding:14px;background:#0a1a2a;margin-top:10px}.result h3{margin:0 0 8px}.result.good{border-color:#267d5e}.result.warn{border-color:#856b37}.result.bad{border-color:#844252}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #213b54;color:#b8c9d9}.kv strong{color:#f1f6fb;text-align:right}
+.notice{background:#102c40;border-left:3px solid var(--cyan);padding:11px 13px;margin-top:12px;color:#c4d7e5;line-height:1.5;font-size:12px}
+.notice.alert{border-color:var(--amber);background:#30291c}.status{padding:10px;border-radius:7px;background:#091827;color:#b9cbdc;min-height:38px;font-size:12px;line-height:1.5;margin-top:10px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}td,th{text-align:left;padding:9px 7px;border-bottom:1px solid #29435c}th{color:var(--cyan);background:#142b42}
+.scroll{overflow:auto}.hidden{display:none}.footer{text-align:center;color:#7891a9;padding:20px;font-size:11px}
+a{color:#6fe0ec}
+@media(max-width:760px){.layout{grid-template-columns:1fr}h1{font-size:24px}.hero{padding:18px}.grid2{grid-template-columns:1fr}main{padding:0 10px}}
+</style>
+</head>
+<body>
+<header><div class="brand">HER<b>SAFE</b> ROUTE</div><div class="tag">WOMEN'S TRAVEL SUPPORT · LIGHTING AWARENESS · INDIA</div></header>
+<main>
+<section class="hero">
+  <div class="eyebrow">Travel with better information</div>
+  <h1>Check your journey's lighting conditions</h1>
+  <p class="muted">Enter or share your ride details, then compare pickup and destination areas with available ESP32 / ThingSpeak darkness reports. This prototype reports lighting data availability; it cannot certify that a place or journey is safe.</p>
+  <span class="pill" id="connection">THINGSpeak: CONNECTING</span>
+  <span class="small" id="updated">Waiting for channel data…</span>
+</section>
+
+<div class="layout">
+<section class="panel">
+  <div class="eyebrow">01 · Trip details</div><h2>Where are you going?</h2>
+  <label for="shareText">Share trip details from Rapido, Ola or Uber</label>
+  <textarea id="shareText" placeholder="Use Share in your ride app and paste the shared trip text/link here. Example: Pickup: Andheri Station, Mumbai&#10;Drop: Bandra West, Mumbai"></textarea>
+  <div class="row">
+    <button type="button" class="secondary" id="pasteBtn">Paste from clipboard</button>
+    <button type="button" id="parseBtn">Read trip details</button>
+  </div>
+  <div class="notice">Direct access to another app's private screen or trip database is not available to a standalone HTML file. Use the ride app's Share option and paste its shared text/link here. Automatic Android share-sheet receiving needs a native Android wrapper and app-specific integration.</div>
+  <div class="grid2">
+    <div><label for="from">Pickup / FROM</label><input id="from" placeholder="e.g. Andheri West, Mumbai"></div>
+    <div><label for="to">Destination / TO</label><input id="to" placeholder="e.g. Bandra West, Mumbai"></div>
+  </div>
+  <div class="row">
+    <button type="button" class="green" id="checkBtn">Check lighting reports</button>
+    <button type="button" class="secondary" id="locBtn">Use my current location</button>
+  </div>
+  <div class="small" id="tripStatus">You can enter full addresses, neighbourhoods, landmarks or pincodes.</div>
+  <div id="routeLinks" class="hidden">
+    <a id="mapsLink" href="#" target="_blank" rel="noopener">Open directions in Google Maps ↗</a>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="eyebrow">02 · Current sensor status</div><h2>Connected hardware</h2>
+  <div class="row">
+    <div class="metric"><span>LOCATION1 LDR</span><strong id="ldr">--</strong><span>Field 1 · digital value</span></div>
+    <div class="metric"><span>LOCATION1 LIGHT</span><strong id="dark">--</strong><span>Field 2 · 1 dark / 0 light</span></div>
+  </div>
+  <div class="kv"><span>Red LED</span><strong id="red">--</strong></div>
+  <div class="kv"><span>Green LED</span><strong id="green">--</strong></div>
+  <div class="kv"><span>Last sensor upload</span><strong id="sensorTime">--</strong></div>
+  <p class="small">Fields 1–4 are read-only here and remain reserved for your ESP32 sensor values.</p>
+  <div class="notice">LOCATION1 has no GPS coordinates in the current data. Its reading is not automatically applied to your pickup or destination unless a sensor location is explicitly registered.</div>
+</section>
+</div>
+
+<section class="panel">
+  <div class="eyebrow">03 · Journey lighting assessment</div><h2>Available evidence for each end of the trip</h2>
+  <div class="grid2">
+    <div id="fromResult" class="result"><h3>Pickup area</h3><span class="pill warn">NOT CHECKED</span><p class="small">Enter a pickup location and run a check.</p></div>
+    <div id="toResult" class="result"><h3>Destination area</h3><span class="pill warn">NOT CHECKED</span><p class="small">Enter a destination and run a check.</p></div>
+  </div>
+  <div id="overall" class="status">Your assessment will appear here after checking both locations.</div>
+  <div class="notice alert"><b>Safety limitation:</b> “No darkness report found” means there is insufficient matching data, not that the area is safe. Darkness is only one environmental factor; this app does not check crime, traffic, driver identity, road closures or live street lighting.</div>
+</section>
+
+<section class="panel">
+  <div class="eyebrow">04 · ThingSpeak history</div><h2>Recent location darkness reports</h2>
+  <p class="small">The app reads Fields 5–7 from your existing channel for manually logged location events, and Fields 1–4 for ESP32 telemetry. It does not write to or overwrite any fields.</p>
+  <div class="row">
+    <div style="flex:1 1 180px"><label for="channel">Channel ID</label><input id="channel" value="3628834"></div>
+    <div style="flex:1 1 220px"><label for="readKey">Read API Key (private channel)</label><input id="readKey" type="password" value="5JWZU8IVNYROI22Y" autocomplete="off"></div>
+    <div style="flex:1 1 150px"><label for="entries">Entries to retrieve</label><select id="entries"><option>30</option><option selected>100</option><option>8000</option></select></div>
+  </div>
+  <button type="button" id="refreshBtn">Refresh ThingSpeak data</button>
+  <button type="button" class="secondary" id="autoBtn">Stop auto-refresh</button>
+  <div id="feedStatus" class="status">Connecting to ThingSpeak…</div>
+  <div class="scroll">
+    <table><thead><tr><th>Event date/time</th><th>Location / ID</th><th>Darkness</th><th>ThingSpeak upload</th></tr></thead><tbody id="history"><tr><td colspan="4">Waiting for data…</td></tr></tbody></table>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="eyebrow">05 · Privacy and emergency help</div><h2>Travel support</h2>
+  <p class="muted">Your pickup and destination text is processed in this browser for this prototype. It is not uploaded to ThingSpeak. ThingSpeak sensor history is retrieved using your Read API Key.</p>
+  <div class="row">
+    <a class="button" href="tel:112">Call India's emergency number 112</a>
+    <button type="button" class="secondary" id="shareBtn">Share trip summary</button>
+  </div>
+  <div class="small" id="shareStatus">Share the trip with a trusted contact using your device's share menu.</div>
+</section>
+
+<section class="panel">
+  <div class="eyebrow">06 · How location matching works</div>
+  <h2>All-India coverage, with honest data limits</h2>
+  <p class="muted">The app can search the ThingSpeak feed for matching location names recorded in the Status text. Your existing numbered location IDs 1–50 represent the Mumbai matrix only. For other Indian cities, matching reports will appear only after sensors or observations for those locations are registered in the channel. This prototype does not invent readings or assume a sensor covers an entire city.</p>
+  <p class="small">To expand coverage reliably, give each sensor a registered location name and GPS latitude/longitude in a separate sensor registry or database. Keep the existing ESP32 Fields 1–4 unchanged.</p>
+</section>
+</main>
+<div class="footer">HER SAFE ROUTE · Single-file HTML prototype · ESP32 + ThingSpeak · Lighting information, not a safety guarantee</div>
+
+<script>
+(function(){
+"use strict";
+var feeds=[], timer=null, isAuto=true;
+var mumbaiNames=["Colaba","Fort","Churchgate","Marine Lines","CST / CSMT","Mumbai Central","Byculla","Parel","Lalbaug","Dadar","Prabhadevi","Worli","Lower Parel","Mahalaxmi","Bandra West","Bandra East","Khar","Santacruz","Vile Parle","Andheri West","Andheri East","Jogeshwari","Goregaon West","Goregaon East","Malad West","Malad East","Kandivali West","Kandivali East","Borivali West","Borivali East","Dahisar","Mira Road","Bhayandar","Kurla","Chembur","Ghatkopar","Vikhroli","Powai","Kanjurmarg","Bhandup","Mulund","Thane","Mankhurd","Govandi","Deonar","Sion","Matunga","Mahim","Juhu","Versova"];
+function el(id){return document.getElementById(id);}
+function esc(s){return String(s===null||s===undefined?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function fmt(v){if(!v)return "Unknown";var d=new Date(v);return isNaN(d.getTime())?String(v):d.toLocaleString();}
+function norm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").replace(/^\s+|\s+$/g,"");}
+function getLocationIdName(id){var n=Number(id);return n>=1&&n<=50?mumbaiNames[n-1]:"";}
+function setFeedStatus(s){el("feedStatus").innerHTML=esc(s);}
+function connect(){
+ var ch=el("channel").value.replace(/^\s+|\s+$/g,""),key=el("readKey").value.replace(/^\s+|\s+$/g,"");
+ if(!/^[0-9]+$/.test(ch)){setFeedStatus("Enter a valid numeric ThingSpeak Channel ID.");return;}
+ setFeedStatus("Loading ThingSpeak feed…");
+ var url="https://api.thingspeak.com/channels/"+encodeURIComponent(ch)+"/feeds.json?results="+encodeURIComponent(el("entries").value);
+ if(key)url+="&api_key="+encodeURIComponent(key);
+ var x=new XMLHttpRequest();x.open("GET",url,true);
+ x.onreadystatechange=function(){if(x.readyState!==4)return;
+  if(x.status>=200&&x.status<300){try{
+   var d=JSON.parse(x.responseText);feeds=d.feeds||[];
+   if(!feeds.length){setFeedStatus("No entries returned. Check the channel, key and ESP32 upload.");return;}
+   render();el("connection").className="pill good";el("connection").innerHTML="THINGSPEAK CONNECTED";el("updated").innerHTML="Updated "+esc(fmt(new Date().toISOString()));setFeedStatus("Loaded "+feeds.length+" channel entries. Existing fields 1–4 are preserved.");
+  }catch(e){setFeedStatus("Could not parse ThingSpeak response. Check channel and Read API Key.");}}
+  else{el("connection").className="pill bad";el("connection").innerHTML="THINGSPEAK UNAVAILABLE";setFeedStatus("ThingSpeak request failed (HTTP "+x.status+"). Check internet, channel and Read API Key.");}
+ };
+ x.onerror=function(){el("connection").className="pill bad";el("connection").innerHTML="THINGSPEAK UNAVAILABLE";setFeedStatus("Network/CORS error. Try a current Chrome or Firefox browser.");};
+ x.send(null);
+}
+function render(){
+ var latest=feeds[feeds.length-1], d=Number(latest.field2);
+ el("ldr").innerHTML=esc(latest.field1||"--");
+ el("dark").innerHTML=latest.field2==="1"?"DARK":(latest.field2==="0"?"LIGHT":"--");
+ el("red").innerHTML=latest.field3==="1"?"ON":(latest.field3==="0"?"OFF":"--");
+ el("green").innerHTML=latest.field4==="1"?"ON":(latest.field4==="0"?"OFF":"--");
+ el("sensorTime").innerHTML=esc(fmt(latest.created_at));
+ var rows="",count=0;
+ for(var i=feeds.length-1;i>=0;i--){
+  var f=feeds[i];if(!f.field5&&!f.field6&&!f.field7)continue;
+  var id=f.field5||"",name=getLocationIdName(id),status=f.status||"";
+  var match=status.match(/DARKNESS\s*\|\s*([^|]+)\|/i);
+  if(match)name=match[1].replace(/^\s+|\s+$/g,"");
+  if(!name)name=id?"Location ID "+id:"Unlabelled location";
+  var eventTime=f.field7?fmt(new Date(Number(f.field7)*1000).toISOString()):"Not specified";
+  rows+="<tr><td>"+esc(eventTime)+"</td><td>"+esc(name)+"</td><td>"+(Number(f.field6)===1?"Darkness":"Unknown")+"</td><td>"+esc(fmt(f.created_at))+"</td></tr>";
+  count++;if(count>=100)break;
+ }
+ el("history").innerHTML=rows||'<tr><td colspan="4">No location-specific reports in Fields 5–7 yet.</td></tr>';
+}
+function parseTrip(){
+ var t=el("shareText").value||"";
+ var from="",to="",m;
+ m=t.match(/(?:pickup|pick\s*up|from|boarding|start(?:ing)?\s*point)\s*[:\-]\s*([^\r\n,;]+)/i);
+ if(m)from=m[1].replace(/^\s+|\s+$/g,"");
+ m=t.match(/(?:drop(?:\s*off)?|destination|to|ending\s*point)\s*[:\-]\s*([^\r\n,;]+)/i);
+ if(m)to=m[1].replace(/^\s+|\s+$/g,"");
+ if(!from||!to){
+  var lines=t.split(/\r?\n/), useful=[];
+  for(var i=0;i<lines.length;i++){var q=lines[i].replace(/^\s+|\s+$/g,"");if(q.length>3&&!/^https?:\/\//i.test(q))useful.push(q);}
+  if(!from&&useful.length>=2)from=useful[0];
+  if(!to&&useful.length>=2)to=useful[useful.length-1];
+ }
+ if(from)el("from").value=from;if(to)el("to").value=to;
+ el("tripStatus").innerHTML=(from||to)?"Trip details extracted where recognizable. Please verify both addresses.":"Could not identify both stops automatically. Paste trip text or enter the two locations manually.";
+}
+function checkOne(query,target,title){
+ var q=norm(query),hits=[],i,f,txt,name,id,match,ev;
+ if(!q){el(target).className="result warn";el(target).innerHTML="<h3>"+title+"</h3><span class='pill warn'>LOCATION REQUIRED</span><p class='small'>Enter a location to check.</p>";return {state:"missing",hits:0};}
+ for(i=0;i<feeds.length;i++){
+  f=feeds[i];txt=norm(f.status||"");name="";
+  match=(f.status||"").match(/DARKNESS\s*\|\s*([^|]+)\|/i);
+  if(match)name=match[1];else name=getLocationIdName(f.field5)||"";
+  var n=norm(name),qWords=q.split(" "),matchFound=(n&& (n.indexOf(q)>=0||q.indexOf(n)>=0));
+  if(!matchFound&&n){for(var j=0;j<qWords.length;j++){if(qWords[j].length>=4&&n.indexOf(qWords[j])>=0){matchFound=true;break;}}}
+  if(!matchFound&&txt&&txt.indexOf(q)>=0)matchFound=true;
+  if(matchFound&&Number(f.field6)===1){hits.push(f);}
+ }
+ var latestHit=hits.length?hits[hits.length-1]:null;
+ if(latestHit){
+  var event=latestHit.field7?fmt(new Date(Number(latestHit.field7)*1000).toISOString()):fmt(latestHit.created_at);
+  el(target).className="result bad";
+  el(target).innerHTML="<h3>"+title+"</h3><span class='pill bad'>DARKNESS REPORT FOUND</span><p>Matching darkness event(s): <b>"+hits.length+"</b></p><p class='small'>Most recent matched event: "+esc(event)+". Data is based on recorded channel reports, not a live guarantee.</p>";
+  return {state:"dark",hits:hits.length};
+ }
+ var any=0;
+ for(i=0;i<feeds.length;i++){
+  f=feeds[i];name=getLocationIdName(f.field5);match=(f.status||"").match(/DARKNESS\s*\|\s*([^|]+)\|/i);if(match)name=match[1];
+  var nn=norm(name);if(nn&&(nn.indexOf(q)>=0||q.indexOf(nn)>=0))any++;
+ }
+ el(target).className="result warn";
+ el(target).innerHTML="<h3>"+title+"</h3><span class='pill warn'>NO MATCHING DARKNESS REPORT FOUND</span><p class='small'>No matching darkness event was found in the retrieved feed. This is not proof of good lighting or safety. Sensor coverage may be absent or the location name may differ.</p>";
+ return {state:"unknown",hits:0,other:any};
+}
+function checkRoute(){
+ if(!feeds.length){el("tripStatus").innerHTML="Wait for ThingSpeak data to load, then check again.";return;}
+ var a=el("from").value,b=el("to").value;
+ var ra=checkOne(a,"fromResult","Pickup area"),rb=checkOne(b,"toResult","Destination area");
+ var msg="Lighting data is incomplete. No safety guarantee can be made.";
+ if(ra.state==="dark"||rb.state==="dark")msg="CAUTION: A darkness report matches at least one entered location. Consider checking lighting in person and choosing a well-lit public pickup/drop-off point.";
+ else if(ra.state==="unknown"&&rb.state==="unknown")msg="INSUFFICIENT DATA: No matching darkness report was found for either location. This does not mean the locations are safe.";
+ el("overall").innerHTML=esc(msg);
+ if(a&&b){var url="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(a)+"&destination="+encodeURIComponent(b);el("mapsLink").href=url;el("routeLinks").className="";}else{el("routeLinks").className="hidden";}
+}
+function useCurrent(){
+ if(!navigator.geolocation){el("tripStatus").innerHTML="Location access is not supported by this browser. Enter your pickup manually.";return;}
+ el("tripStatus").innerHTML="Requesting location permission…";
+ navigator.geolocation.getCurrentPosition(function(pos){
+  var lat=pos.coords.latitude,lon=pos.coords.longitude;
+  el("from").value=lat.toFixed(5)+", "+lon.toFixed(5);
+  el("tripStatus").innerHTML="Current coordinates added as pickup. Add a destination address and check the route.";
+ },function(){el("tripStatus").innerHTML="Could not get location. Allow location access or enter your pickup manually.";},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+}
+function pasteClipboard(){
+ if(navigator.clipboard&&navigator.clipboard.readText){
+  navigator.clipboard.readText().then(function(t){el("shareText").value=t;parseTrip();}).catch(function(){el("shareText").focus();el("tripStatus").innerHTML="Clipboard permission was not granted. Tap the text box and paste manually (Ctrl+V).";});
+ }else{el("shareText").focus();el("tripStatus").innerHTML="Tap the text box and paste manually (Ctrl+V).";}
+}
+function shareSummary(){
+ var msg="My trip details\nFrom: "+el("from").value+"\nTo: "+el("to").value+"\nLighting report: "+el("overall").innerText+"\nShared from HerSafe Route. This is lighting information, not a safety guarantee.";
+ if(navigator.share){navigator.share({title:"My trip details",text:msg}).catch(function(){});}
+ else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(msg).then(function(){el("shareStatus").innerHTML="Trip summary copied. Send it to your trusted contact.";}).catch(function(){el("shareStatus").innerHTML=msg;});}
+ else{el("shareStatus").innerHTML=esc(msg);}
+}
+el("pasteBtn").onclick=pasteClipboard;
+el("parseBtn").onclick=parseTrip;
+el("checkBtn").onclick=checkRoute;
+el("locBtn").onclick=useCurrent;
+el("refreshBtn").onclick=connect;
+el("autoBtn").onclick=function(){if(timer){clearInterval(timer);timer=null;el("autoBtn").innerHTML="Start auto-refresh";}else{timer=setInterval(connect,20000);el("autoBtn").innerHTML="Stop auto-refresh";}};
+el("shareBtn").onclick=shareSummary;
+connect();timer=setInterval(connect,20000);
+})();
+</script>
+</body>
+</html>
